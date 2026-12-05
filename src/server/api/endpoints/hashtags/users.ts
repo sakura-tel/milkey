@@ -2,6 +2,7 @@ import $ from 'cafy';
 import define from '../../define';
 import { Users } from '../../../../models';
 import { normalizeForSearch } from '../../../../misc/normalize-for-search';
+import { safeForSql } from '../../../../misc/safe-for-sql';
 
 export const meta = {
 	requireCredential: false as const,
@@ -59,8 +60,16 @@ export const meta = {
 };
 
 export default define(meta, async (ps, me) => {
+	try {
+		if (!safeForSql(normalizeForSearch(ps.tag))) throw 'Injection';
+	} catch (e) {
+		if (e === 'Injection') return [];
+		throw e;
+	}
+
 	const query = Users.createQueryBuilder('user')
-		.where(':tag = ANY(user.tags)', { tag: normalizeForSearch(ps.tag) });
+		.where(':tag <@ user.tags', { tag: [normalizeForSearch(ps.tag)] })
+		.andWhere('user.isSuspended = FALSE');
 
 	const recent = new Date(Date.now() - (1000 * 60 * 60 * 24 * 5));
 

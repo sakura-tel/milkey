@@ -108,7 +108,7 @@ export default define(meta, async (ps, me) => {
 
 	if (ps.tag) {
 		if (!safeForSql(normalizeForSearch(ps.tag))) return;
-		query.andWhere(`'{"${normalizeForSearch(ps.tag)}"}' <@ note.tags`);
+		query.andWhere(':tag <@ note.tags', { tag: [normalizeForSearch(ps.tag)] });
 	} else {
 		let i = 0;
 		query.andWhere(new Brackets(qb => {
@@ -116,7 +116,7 @@ export default define(meta, async (ps, me) => {
 				qb.orWhere(new Brackets(qb => {
 					for (const tag of tags) {
 						if (!safeForSql(normalizeForSearch(tag))) return;
-						qb.andWhere(`'{"${normalizeForSearch(tag)}"}' <@ note.tags`);
+						qb.andWhere(':tag <@ note.tags', { tag: [normalizeForSearch(tag)] });
 						i++;
 					}
 				}));
