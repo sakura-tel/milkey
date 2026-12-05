@@ -4,9 +4,24 @@ import { SwSubscriptions } from '../models';
 import { fetchMeta } from '../misc/fetch-meta';
 import { PackedNotification } from '../models/repositories/notification';
 import { PackedMessagingMessage } from '../models/repositories/messaging-message';
+import { getAgentByUrl } from '../misc/fetch';
 
 type notificationType = 'notification' | 'unreadMessagingMessage';
 type notificationBody = PackedNotification | PackedMessagingMessage;
+
+export function isValidEndpoint(endpoint: string): boolean {
+	let url: URL;
+	try {
+		url = new URL(endpoint);
+	} catch {
+		return false;
+	}
+
+	if (url.protocol !== 'https:') return false;
+	if (url.username !== '' || url.password !== '') return false;
+
+	return true;
+}
 
 export default async function(userId: string, type: notificationType, body: notificationBody) {
 	const meta = await fetchMeta();
@@ -24,6 +39,8 @@ export default async function(userId: string, type: notificationType, body: noti
 	});
 
 	for (const subscription of subscriptions) {
+		if (!isValidEndpoint(subscription.endpoint)) continue;
+
 		const pushSubscription = {
 			endpoint: subscription.endpoint,
 			keys: {
@@ -35,7 +52,7 @@ export default async function(userId: string, type: notificationType, body: noti
 		push.sendNotification(pushSubscription, JSON.stringify({
 			type, body
 		}), {
-			proxy: config.proxy
+			agent: getAgentByUrl(new URL(subscription.endpoint)),
 		}).catch((err: any) => {
 			//swLogger.info(err.statusCode);
 			//swLogger.info(err.headers);
