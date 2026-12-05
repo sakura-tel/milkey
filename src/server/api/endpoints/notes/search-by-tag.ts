@@ -19,7 +19,7 @@ export const meta = {
 
 	params: {
 		tag: {
-			validator: $.optional.str,
+			validator: $.optional.str.range(0, 128),
 			desc: {
 				'ja-JP': 'タグ'
 			}

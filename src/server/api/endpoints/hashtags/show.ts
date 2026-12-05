@@ -15,7 +15,7 @@ export const meta = {
 
 	params: {
 		tag: {
-			validator: $.str,
+			validator: $.str.range(1, 128),
 			desc: {
 				'ja-JP': '対象のハッシュタグ(#なし)',
 				'en-US': 'Target hashtag. (no # prefixed)'

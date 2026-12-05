@@ -13,7 +13,14 @@ export default class extends Channel {
 
 	@autobind
 	public async init(params: any) {
-		this.q = params.q;
+		if (!Array.isArray(params.q)) return false;
+		if (!params.q.every((x): x is string[] => (
+			Array.isArray(x) &&
+			x.length >= 1 &&
+			x.every(y => typeof y === 'string' && Array.from(y).length <= 128)
+		))) return false;
+
+		this.q = params.q.map(tags => tags.map(tag => normalizeForSearch(tag)));
 
 		if (this.q == null) return;
 
@@ -25,7 +32,7 @@ export default class extends Channel {
 	private async onNote(note: PackedNote) {
 		if (note.isHidden) return;
 		const noteTags = note.tags ? note.tags.map((t: string) => t.toLowerCase()) : [];
-		const matched = this.q.some(tags => tags.every(tag => noteTags.includes(normalizeForSearch(tag))));
+		const matched = this.q.some(tags => tags.every(tag => noteTags.includes(tag)));
 		if (!matched) return;
 
 		// Renoteなら再pack

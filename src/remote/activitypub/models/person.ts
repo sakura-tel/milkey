@@ -175,7 +175,7 @@ export async function createPerson(uri: string, resolver?: Resolver): Promise<Us
 
 	const { fields } = analyzeAttachments(person.attachment || []);
 
-	const tags = extractApHashtags(person.tag).map(tag => normalizeForSearch(tag)).splice(0, 32);
+	const tags = extractApHashtags(person.tag).splice(0, 32).map(normalizeForSearch);
 
 	const isBot = object.type === 'Service' || object.type === 'Application';
 
@@ -381,7 +381,7 @@ export async function updatePerson(uri: string, resolver?: Resolver | null, hint
 
 	const { fields } = analyzeAttachments(person.attachment || []);
 
-	const tags = extractApHashtags(person.tag).map(tag => normalizeForSearch(tag)).splice(0, 32);
+	const tags = extractApHashtags(person.tag).splice(0, 32).map(normalizeForSearch);
 
 	const bday = person['vcard:bday']?.match(/^\d{4}-\d{2}-\d{2}/);
 

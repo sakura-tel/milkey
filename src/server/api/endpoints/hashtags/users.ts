@@ -11,7 +11,7 @@ export const meta = {
 
 	params: {
 		tag: {
-			validator: $.str,
+			validator: $.str.range(1, 128),
 		},
 
 		limit: {
