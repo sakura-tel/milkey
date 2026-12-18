@@ -28,12 +28,13 @@ export default async (user: User, note: Note) => {
 	}
 
 	// Decrement reactions count
-	const sql = `jsonb_set("reactions", '{${exist.reaction}}', (COALESCE("reactions"->>'${exist.reaction}', '0')::int - 1)::text::jsonb)`;
+	const sql = `jsonb_set("reactions", ARRAY[:reaction], (COALESCE("reactions"->>:reaction, '0')::int - 1)::text::jsonb)`;
 	await Notes.createQueryBuilder().update()
 		.set({
 			reactions: () => sql,
 		})
 		.where('id = :id', { id: note.id })
+		.setParameter('reaction', exist.reaction)
 		.execute();
 
 	if (!exist.dislike) {

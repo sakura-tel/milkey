@@ -57,7 +57,7 @@ export default define(meta, async (ps, user) => {
 	}
 
 	const notes = await Notes.createQueryBuilder('note')
-		.where(':file = ANY(note.fileIds)', { file: file.id })
+		.where(':file <@ note.fileIds', { file: [file.id] })
 		.getMany();
 
 	return await Notes.packMany(notes, user, {

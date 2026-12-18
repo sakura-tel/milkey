@@ -425,21 +425,38 @@ router.get('/flush', async ctx => {
 	let sendHeader = true;
 
 	const origin = ctx.headers['origin'];
-  if (origin) {
-    const originURL = new URL(origin);
-    if (originURL.protocol !== 'https:') { // Clear-Site-Data only supports https
-      sendHeader = false;
-    }
-    if (originURL.host !== configUrl.host) {
-      sendHeader = false;
-    }
-  }
 
-  if (sendHeader) {
-    ctx.set('Clear-Site-Data', '"*"');
-  }
+	if (origin) {
+		try {
+			const originURL = new URL(origin);
+			if (originURL.protocol !== 'https:') { // Clear-Site-Data only supports https
+				sendHeader = false;
+			}
+			if (originURL.host !== configUrl.host) {
+				sendHeader = false;
+			}
+		} catch {
+			// `Origin: null` など
+			sendHeader = false;
+		}
+	}
 
-  ctx.set('Set-Cookie', 'http-flush-failed=1; Path=/flush; Max-Age=60');
+	// このページがサブリソースとして（fetchなど経由で）読み込まれた場合には送出しない
+	const secFetchDest = ctx.get('Sec-Fetch-Dest');
+	if (secFetchDest && secFetchDest !== 'document') {
+		sendHeader = false;
+	}
+
+	const secFetchMode = ctx.get('Sec-Fetch-Mode');
+	if (secFetchMode && secFetchMode !== 'navigate') {
+		sendHeader = false;
+	}
+
+	if (sendHeader) {
+		ctx.set('Clear-Site-Data', '"*"');
+	}
+
+  	ctx.set('Set-Cookie', 'http-flush-failed=1; Path=/flush; Max-Age=60');
 
 	await ctx.render('flush');
 });
